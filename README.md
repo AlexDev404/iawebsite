@@ -48,6 +48,15 @@ Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash r
 
 [EmVB](https://emvb.dev) (`@perkyzz/emvb`, plus the EmDash Forms plugin for Form elements) is registered in `astro.config.mjs`. After signing in to the admin, open **Pages VisualBuilder** and click **Set up EmVB** once to create its hidden `emvb_pages` collection, then create and publish pages from the editor — they are served at `/{slug}` by `src/pages/[slug].astro` (and at `/` for the slug `home`). The template's only non-EmVB page is a plain generic fallback page at `/` (“It works.” — the website is up and EmDash was successfully installed); every other slug without a published EmVB page redirects there. EmVB pages render inside the site layout, except blank-canvas pages, which render standalone. Theme Builder parts (headers/footers/popups) are not wired into `src/layouts/Base.astro` yet, so the template's own header and footer are used everywhere.
 
+## Password sign-in (optional alongside passkeys)
+
+EmDash's built-in admin auth is passkey-based; passkeys remain fully supported and optional here. This template adds plain email + password sign-in as an additional front door:
+
+- `/login` — email + password form (creates the same EmDash session as a passkey login). Passkey sign-in remains available via the admin.
+- `/account` — set or change your password (requires an existing session; first time, sign in with a passkey once via the setup wizard/admin, then set a password here).
+
+Passwords are stored as scrypt hashes in the user's `data` JSON (`password_hash`) — EmDash users have no password column. Login is rate-limited (10 attempts per email+IP per 5 minutes, per process). New passwords must be 12+ characters. First-ever admin creation still goes through EmDash's setup wizard (passkey), after which a password can be set at `/account`.
+
 ## Docker
 
 The `Dockerfile` builds a production image (Node runtime, non-root user) and `docker-compose.yml` runs it together with PostgreSQL:

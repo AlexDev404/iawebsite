@@ -1,0 +1,148 @@
+---
+import Base from "../layouts/Base.astro";
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect("/login");
+---
+
+<Base title="Your password">
+	<div class="frame auth">
+		<h1 class="auth__title">Your password</h1>
+		<p class="auth__text">
+			Set or change the password for {user.email ?? "your account"}. You
+			can then sign in with email and password at
+			<a href="/login">/login</a> — passkeys remain optional and keep
+			working.
+		</p>
+		<form id="password-form" class="auth__form">
+			<label class="auth__field">
+				<span class="label">Current password (if you have one)</span>
+				<input
+					name="currentPassword"
+					type="password"
+					autocomplete="current-password"
+				/>
+			</label>
+			<label class="auth__field">
+				<span class="label">New password (12+ characters)</span>
+				<input
+					name="newPassword"
+					type="password"
+					required
+					minlength="12"
+					autocomplete="new-password"
+				/>
+			</label>
+			<label class="auth__field">
+				<span class="label">Confirm new password</span>
+				<input
+					name="confirmPassword"
+					type="password"
+					required
+					minlength="12"
+					autocomplete="new-password"
+				/>
+			</label>
+			<p id="password-error" class="auth__error" role="alert" hidden></p>
+			<p id="password-success" class="auth__text" role="status" hidden>
+				Password saved. You can now sign in with it at /login.
+			</p>
+			<button type="submit" class="btn auth__submit">Save password</button>
+		</form>
+	</div>
+</Base>
+
+<script>
+	const form = document.getElementById("password-form") as HTMLFormElement;
+	const errorBox = document.getElementById("password-error") as HTMLParagraphElement;
+	const successBox = document.getElementById("password-success") as HTMLParagraphElement;
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		errorBox.hidden = true;
+		successBox.hidden = true;
+		const data = new FormData(form);
+		if (data.get("newPassword") !== data.get("confirmPassword")) {
+			errorBox.textContent = "New passwords do not match.";
+			errorBox.hidden = false;
+			return;
+		}
+		try {
+			const res = await fetch("/api/auth/password/set", {
+				method: "POST",
+				headers: {
+					"content-type": "application/json",
+					"X-EmDash-Request": "1",
+				},
+				body: JSON.stringify({
+					currentPassword: data.get("currentPassword") ?? "",
+					newPassword: data.get("newPassword"),
+				}),
+			});
+			const body = await res.json().catch(() => ({}));
+			if (!res.ok) {
+				errorBox.textContent = body.error ?? "Could not save the password";
+				errorBox.hidden = false;
+				return;
+			}
+			form.reset();
+			successBox.hidden = false;
+		} catch {
+			errorBox.textContent = "Could not reach the server. Try again.";
+			errorBox.hidden = false;
+		}
+	});
+</script>
+
+<style>
+	.auth {
+		margin-block-start: clamp(var(--spacing-2xl), 1rem + 6vw, var(--spacing-5xl));
+		max-width: 32rem;
+	}
+
+	.auth__title {
+		font-size: var(--font-size-title);
+		font-weight: var(--font-weight-display);
+		line-height: var(--leading-none);
+		letter-spacing: var(--tracking-display);
+	}
+
+	.auth__text {
+		max-width: 48ch;
+		margin-block-start: var(--spacing-md);
+		color: var(--color-text-secondary);
+	}
+
+	.auth__form {
+		display: grid;
+		gap: var(--spacing-md);
+		margin-block-start: var(--spacing-xl);
+	}
+
+	.auth__field {
+		display: grid;
+		gap: var(--spacing-xs);
+	}
+
+	.auth__field input {
+		font: inherit;
+		padding: var(--spacing-sm) var(--spacing-md);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg);
+		color: var(--color-text);
+	}
+
+	.auth__submit {
+		justify-self: start;
+	}
+
+	.auth__error {
+		color: var(--color-text);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		padding: var(--spacing-sm) var(--spacing-md);
+	}
+</style>
