@@ -1,28 +1,22 @@
 ---
-import { getSiteSettings } from "emdash";
 import { EmVBPage, resolveEmVBPage } from "@perkyzz/emvb/astro";
 import { EmVBFormsRuntime } from "@perkyzz/emvb/astro/forms/client";
 import { EmVBMenuRuntime } from "@perkyzz/emvb/astro/menu";
 import { EmVBTabsRuntime } from "@perkyzz/emvb/astro/tabs";
 import Base from "../layouts/Base.astro";
 import EditorNote from "../components/EditorNote.astro";
-import Statement from "../components/blocks/Statement.astro";
 
 // Pages are built with EmVB (Pages VisualBuilder in the admin). An EmVB page
-// with the slug "home" renders here; until one is published, this generic
-// landing page is the fallback — the template's only fallback page.
+// with the slug "home" renders here; until one is published, this plain
+// generic page is the fallback — the template's only fallback page.
 const emvb = await resolveEmVBPage(Astro, { slug: "home" });
-
-const settings = await getSiteSettings();
-const siteTitle = settings?.title || "Studio";
-const statement = settings?.tagline?.trim() || siteTitle;
 ---
 
 {
 	emvb?.canvasMode === "blank" ? (
 		<EmVBPage page={emvb} standalone title={emvb.title} />
 	) : (
-		<Base title={emvb?.title ?? siteTitle} description={statement}>
+		<Base title={emvb?.title ?? "Welcome"}>
 			{
 				emvb ? (
 					<EmVBPage page={emvb}>
@@ -36,22 +30,20 @@ const statement = settings?.tagline?.trim() || siteTitle;
 							href="/_emdash/admin"
 							action="Open Pages VisualBuilder"
 						>
-							This is the generic fallback landing page. Publish an
-							EmVB page with the slug “home” in Pages VisualBuilder
-							to replace it.
+							This is the generic fallback page. Publish an EmVB
+							page with the slug “home” in Pages VisualBuilder to
+							replace it.
 						</EditorNote>
-						<div class="landing">
-							<Statement
-								value={{
-									_type: "portfolio_statement",
-									_version: 1,
-									_key: "statement",
-									text: statement,
-									label: null,
-								}}
-								index={0}
-								blockKey="statement"
-							/>
+						<div class="frame landing">
+							<h1 class="landing__title">It works.</h1>
+							<p class="landing__text">
+								This website is up and running — EmDash was
+								successfully installed.
+							</p>
+							<p class="landing__text">
+								Sign in to the admin to set up your site and
+								start building pages.
+							</p>
 						</div>
 					</>
 				)
@@ -62,6 +54,25 @@ const statement = settings?.tagline?.trim() || siteTitle;
 
 <style>
 	.landing {
-		margin-block-start: clamp(var(--spacing-2xl), 1rem + 6vw, var(--spacing-5xl));
+		margin-block-start: clamp(
+			var(--spacing-2xl),
+			1rem + 6vw,
+			var(--spacing-5xl)
+		);
+	}
+
+	.landing__title {
+		font-size: var(--font-size-display);
+		font-weight: var(--font-weight-display);
+		line-height: var(--leading-tight);
+		letter-spacing: var(--tracking-display);
+	}
+
+	.landing__text {
+		max-width: 52ch;
+		margin-block-start: var(--spacing-lg);
+		font-size: var(--font-size-lg);
+		line-height: var(--leading-snug);
+		color: var(--color-text-secondary);
 	}
 </style>

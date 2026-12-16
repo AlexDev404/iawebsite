@@ -7,7 +7,7 @@ A landing page built with [EmDash](https://github.com/emdash-cms/emdash) and the
 ## What's Included
 
 - EmVB visual page builder (Pages VisualBuilder in the admin) with Forms support
-- One generic fallback landing page (site title/tagline statement)
+- One plain generic fallback page (“It works.” — the website is up and EmDash was successfully installed)
 - SEO metadata and JSON-LD
 - Dark/light mode
 
@@ -46,7 +46,7 @@ Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash r
 
 ## EmVB visual page builder
 
-[EmVB](https://emvb.dev) (`@perkyzz/emvb`, plus the EmDash Forms plugin for Form elements) is registered in `astro.config.mjs`. After signing in to the admin, open **Pages VisualBuilder** and click **Set up EmVB** once to create its hidden `emvb_pages` collection, then create and publish pages from the editor — they are served at `/{slug}` by `src/pages/[slug].astro` (and at `/` for the slug `home`). The template's only non-EmVB page is the generic fallback landing page at `/` (site tagline/title statement); every other slug without a published EmVB page redirects there. EmVB pages render inside the site layout, except blank-canvas pages, which render standalone. Theme Builder parts (headers/footers/popups) are not wired into `src/layouts/Base.astro` yet, so the template's own header and footer are used everywhere.
+[EmVB](https://emvb.dev) (`@perkyzz/emvb`, plus the EmDash Forms plugin for Form elements) is registered in `astro.config.mjs`. After signing in to the admin, open **Pages VisualBuilder** and click **Set up EmVB** once to create its hidden `emvb_pages` collection, then create and publish pages from the editor — they are served at `/{slug}` by `src/pages/[slug].astro` (and at `/` for the slug `home`). The template's only non-EmVB page is a plain generic fallback page at `/` (“It works.” — the website is up and EmDash was successfully installed); every other slug without a published EmVB page redirects there. EmVB pages render inside the site layout, except blank-canvas pages, which render standalone. Theme Builder parts (headers/footers/popups) are not wired into `src/layouts/Base.astro` yet, so the template's own header and footer are used everywhere.
 
 ## Docker
 
