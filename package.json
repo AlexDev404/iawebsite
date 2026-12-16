@@ -1,0 +1,32 @@
+{
+  "name": "innovative-accts-landing",
+  "version": "0.0.3",
+  "private": true,
+  "type": "module",
+  "emdash": {
+    "label": "Portfolio",
+    "seed": "seed/seed.json"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@emdash-cms/plugin-forms": "0.2.16",
+    "@perkyzz/emvb": "^1.7.0",
+    "astro": "^7.5.0",
+    "emdash": "^1.8.0",
+    "pg": "^8.23.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "lightningcss": "^1.33.0"
+  }
+}

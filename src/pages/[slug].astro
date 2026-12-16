@@ -1,0 +1,36 @@
+---
+import { decodeSlug } from "emdash";
+import { EmVBPage, resolveEmVBPage } from "@perkyzz/emvb/astro";
+import { EmVBFormsRuntime } from "@perkyzz/emvb/astro/forms/client";
+import { EmVBMenuRuntime } from "@perkyzz/emvb/astro/menu";
+import { EmVBTabsRuntime } from "@perkyzz/emvb/astro/tabs";
+import Base from "../layouts/Base.astro";
+
+// Pages are built with EmVB. A published EmVB page at this slug renders here
+// (inside the site layout, or standalone for blank-canvas pages). There is no
+// template fallback for other slugs: they redirect to the landing page.
+const slug = decodeSlug(Astro.params.slug);
+// Page slugs never contain dots, so requests for files such as /favicon.ico
+// or /wp-login.php go to the 404 page without a database lookup.
+if (!slug || slug.includes(".")) return Astro.rewrite("/404");
+
+const emvb = await resolveEmVBPage(Astro);
+if (!emvb) {
+	const search = Astro.url.search;
+	return Astro.redirect(search ? `/${search}` : "/", 301);
+}
+---
+
+{
+	emvb.canvasMode === "blank" ? (
+		<EmVBPage page={emvb} standalone title={emvb.title} />
+	) : (
+		<Base title={emvb.title}>
+			<EmVBPage page={emvb}>
+				{emvb.needsFormsRuntime && <EmVBFormsRuntime />}
+				{emvb.needsTabsRuntime && <EmVBTabsRuntime />}
+				{emvb.needsMenuRuntime && <EmVBMenuRuntime />}
+			</EmVBPage>
+		</Base>
+	)
+}

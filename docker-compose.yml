@@ -1,0 +1,47 @@
+name: innovative-accts-landing
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-emdash}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emdash}
+      POSTGRES_DB: ${POSTGRES_DB:-emdash}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-emdash} -d ${POSTGRES_DB:-emdash}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: innovative-accts-landing:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Used by EmDash to run migrations at runtime.
+      DATABASE_URL: postgres://${POSTGRES_USER:-emdash}:${POSTGRES_PASSWORD:-emdash}@db:5432/${POSTGRES_DB:-emdash}
+      # Used by the `pg` driver for the main connection pool. EmDash bakes
+      # the build-time database config into the bundle, so at runtime the
+      # driver resolves the connection from these PG* variables instead.
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-emdash}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-emdash}
+      PGDATABASE: ${POSTGRES_DB:-emdash}
+      EMDASH_ENCRYPTION_KEY: ${EMDASH_ENCRYPTION_KEY:-}
+      HOST: 0.0.0.0
+      PORT: "8000"
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  pgdata:
+  uploads:

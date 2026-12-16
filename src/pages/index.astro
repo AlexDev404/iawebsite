@@ -1,0 +1,67 @@
+---
+import { getSiteSettings } from "emdash";
+import { EmVBPage, resolveEmVBPage } from "@perkyzz/emvb/astro";
+import { EmVBFormsRuntime } from "@perkyzz/emvb/astro/forms/client";
+import { EmVBMenuRuntime } from "@perkyzz/emvb/astro/menu";
+import { EmVBTabsRuntime } from "@perkyzz/emvb/astro/tabs";
+import Base from "../layouts/Base.astro";
+import EditorNote from "../components/EditorNote.astro";
+import Statement from "../components/blocks/Statement.astro";
+
+// Pages are built with EmVB (Pages VisualBuilder in the admin). An EmVB page
+// with the slug "home" renders here; until one is published, this generic
+// landing page is the fallback — the template's only fallback page.
+const emvb = await resolveEmVBPage(Astro, { slug: "home" });
+
+const settings = await getSiteSettings();
+const siteTitle = settings?.title || "Studio";
+const statement = settings?.tagline?.trim() || siteTitle;
+---
+
+{
+	emvb?.canvasMode === "blank" ? (
+		<EmVBPage page={emvb} standalone title={emvb.title} />
+	) : (
+		<Base title={emvb?.title ?? siteTitle} description={statement}>
+			{
+				emvb ? (
+					<EmVBPage page={emvb}>
+						{emvb.needsFormsRuntime && <EmVBFormsRuntime />}
+						{emvb.needsTabsRuntime && <EmVBTabsRuntime />}
+						{emvb.needsMenuRuntime && <EmVBMenuRuntime />}
+					</EmVBPage>
+				) : (
+					<>
+						<EditorNote
+							href="/_emdash/admin"
+							action="Open Pages VisualBuilder"
+						>
+							This is the generic fallback landing page. Publish an
+							EmVB page with the slug “home” in Pages VisualBuilder
+							to replace it.
+						</EditorNote>
+						<div class="landing">
+							<Statement
+								value={{
+									_type: "portfolio_statement",
+									_version: 1,
+									_key: "statement",
+									text: statement,
+									label: null,
+								}}
+								index={0}
+								blockKey="statement"
+							/>
+						</div>
+					</>
+				)
+			}
+		</Base>
+	)
+}
+
+<style>
+	.landing {
+		margin-block-start: clamp(var(--spacing-2xl), 1rem + 6vw, var(--spacing-5xl));
+	}
+</style>
