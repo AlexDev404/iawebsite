@@ -17,6 +17,8 @@
   "dependencies": {
     "@astrojs/node": "^11.2.0",
     "@astrojs/react": "^7.1.10",
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/s3-request-presigner": "^3.1191.0",
     "@emdash-cms/plugin-forms": "0.2.16",
     "@perkyzz/emvb": "^1.7.0",
     "astro": "^7.5.0",

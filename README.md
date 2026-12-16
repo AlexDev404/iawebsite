@@ -1,6 +1,6 @@
 # EmDash Portfolio Template
 
-A landing page built with [EmDash](https://github.com/emdash-cms/emdash) and the [EmVB](https://emvb.dev) visual page builder. Runs on any Node.js server with PostgreSQL and local file storage. Pages are designed in the EmDash admin; the template ships only a generic fallback landing page.
+A landing page built with [EmDash](https://github.com/emdash-cms/emdash) and the [EmVB](https://emvb.dev) visual page builder. Runs on any Node.js server with PostgreSQL and Cloudflare R2 media storage. Pages are designed in the EmDash admin; the template ships only a generic fallback landing page.
 
 ![Portfolio template work page](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/portfolio/latest/work-light-desktop.jpg)
 
@@ -30,7 +30,7 @@ A landing page built with [EmDash](https://github.com/emdash-cms/emdash) and the
 
 - **Runtime:** Node.js
 - **Database:** PostgreSQL (via `pg`, configured from `DATABASE_URL`)
-- **Storage:** Local filesystem
+- **Storage:** Cloudflare R2 (S3-compatible, via `S3_*` env vars)
 - **Framework:** Astro with `@astrojs/node`
 
 ## Getting Started
@@ -58,7 +58,7 @@ docker compose up --build -d                 # app + Postgres
 docker compose logs -f app
 ```
 
-The app listens on `0.0.0.0:8000` inside the container and is published on `${APP_PORT:-8000}` (default http://localhost:8000). Database data persists in the `pgdata` volume and uploaded media in the `uploads` volume. Set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `EMDASH_ENCRYPTION_KEY` in `.env` before deploying anywhere real — the defaults in `docker-compose.yml` are for local development only.
+The app listens on `0.0.0.0:8000` inside the container and is published on `${APP_PORT:-8000}` (default http://localhost:8000). Database data persists in the `pgdata` volume; uploaded media goes to Cloudflare R2 (values from `S3_*` env vars — see `.env.example`; set `S3_PUBLIC_URL` to the bucket's public domain — its `r2.dev` URL or a custom domain — to serve files directly from R2 instead of through the app from a private bucket). Set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `EMDASH_ENCRYPTION_KEY`, and the `S3_*` R2 credentials in `.env` before deploying anywhere real — the defaults in `docker-compose.yml` are for local development only.
 
 Note: EmDash serializes the database config into the server bundle at build time, and the Docker build passes no `DATABASE_URL`. At runtime Compose supplies both `DATABASE_URL` (which EmDash uses for migrations) and the standard `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE` variables (which the `pg` driver uses for the connection pool), so no credentials are baked into the image.
 

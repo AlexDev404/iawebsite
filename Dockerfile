@@ -29,9 +29,8 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
 
-# Media uploads (local storage adapter). Mount a volume here in Compose so
-# uploads survive container recreation.
-RUN mkdir -p /app/uploads && chown -R node:node /app
+# Media files live in Cloudflare R2 (S3_* env vars), not on local disk.
+RUN chown -R node:node /app
 USER node
 
 EXPOSE 8000

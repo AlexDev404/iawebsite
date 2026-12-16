@@ -1,7 +1,7 @@
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 import { defineConfig, fontProviders } from "astro/config";
-import emdash, { local } from "emdash/astro";
+import emdash, { s3 } from "emdash/astro";
 import { postgres } from "emdash/db";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { emvb } from "@perkyzz/emvb";
@@ -35,10 +35,10 @@ export default defineConfig({
       // serialized config carries no connection string and the `pg`
       // driver resolves PG* env vars at runtime (see docker-compose.yml).
       database: postgres({ connectionString: process.env.DATABASE_URL }),
-      storage: local({
-        directory: "./uploads",
-        baseUrl: "/_emdash/api/media/file",
-      }),
+      // Cloudflare R2 via the S3-compatible adapter. All values come
+      // from S3_* env vars at runtime (see .env.example); no
+      // credentials are baked into the image.
+      storage: s3(),
       plugins: [
         formsPlugin(),
         emvb({
