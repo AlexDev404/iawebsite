@@ -35,6 +35,10 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:-emdash}
       PGDATABASE: ${POSTGRES_DB:-emdash}
       EMDASH_ENCRYPTION_KEY: ${EMDASH_ENCRYPTION_KEY:-}
+      # Public origin (https://your-domain, no trailing slash). Required
+      # behind a tunnel/reverse proxy so OAuth/MCP discovery, redirects,
+      # passkeys and CSRF use the public URL instead of the internal one.
+      EMDASH_SITE_URL: ${EMDASH_SITE_URL:-}
       # Cloudflare R2 (S3-compatible) media storage, resolved at runtime.
       S3_ENDPOINT: ${S3_ENDPOINT:-}
       S3_BUCKET: ${S3_BUCKET:-}
